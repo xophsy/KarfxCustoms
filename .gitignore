@@ -34,3 +34,7 @@ yarn-error.log*
 
 # Local-only KAR FX files (inspection sheet PDFs, previews, scratch tools). Never pushed: the repo is public.
 /local/
+.playwright-cli/
+.profile-*
+.chrome-profile/
+.superpowers/
