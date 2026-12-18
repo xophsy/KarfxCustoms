@@ -16,7 +16,7 @@ import { normalizePhone } from "@/lib/admin/phone";
 // Vercel env vars:
 //   DATABASE_URL             the shop admin database (see lib/admin/db.ts)
 //   RESEND_API_KEY           needed for emails; without it leads are only saved
-//   LEAD_NOTIFICATION_EMAIL  optional — defaults to BUSINESS_INFO.email
+//   (quote requests always go to BUSINESS_INFO.quoteRequestEmail)
 //   LEAD_FROM_EMAIL          optional — defaults to quotes@karfxcustoms.com
 //                            (the domain must be verified in Resend)
 // ─────────────────────────────────────────────────────────────────────────────
@@ -153,7 +153,8 @@ export async function POST(request: NextRequest) {
   }
 
   const resend = new Resend(apiKey);
-  const { from: fromEmail, to: notificationEmail } = leadEmailAddresses();
+  const { from: fromEmail } = leadEmailAddresses();
+  const notificationEmail = BUSINESS_INFO.quoteRequestEmail;
   const safeName = lead.name.replace(/[\r\n]+/g, " ");
   const firstService = lead.services[0]?.replace(/ \(.*\)$/, "") ?? "Not sure yet";
 

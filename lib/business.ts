@@ -18,6 +18,8 @@ export const BUSINESS_INFO = {
   phoneHref: "tel:+19195260818",
   email: "karfx@karfxcustoms.com",
   emailHref: "mailto:karfx@karfxcustoms.com",
+  // Where website quote requests are sent (the shop's main inbox).
+  quoteRequestEmail: "sales@restorfxraleigh.com",
   reviewRating: "5.0",
   reviewCount: "69",
   reviewSummary: "5.0 Google rating from 69 reviews",
