@@ -173,8 +173,24 @@ body {
   box-shadow: 0 0 0 2px rgba(248, 200, 0, 0.2);
 }
 
+/* ScrollReveal (components/services/ScrollReveal.tsx): fades a block up once it scrolls into view. */
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 22px));
+  transition: opacity 0.6s cubic-bezier(0.25, 0.1, 0.25, 1), transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+.scroll-reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
+  .scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

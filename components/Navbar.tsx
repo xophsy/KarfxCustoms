@@ -55,6 +55,7 @@ export default function Navbar() {
               alt=""
               width={256}
               height={256}
+              sizes="(min-width: 768px) 128px, 88px"
               priority
               className="mt-9 h-[5.5rem] w-[5.5rem] object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:rotate-[-8deg] md:mt-4 md:h-32 md:w-32"
             />

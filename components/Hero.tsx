@@ -43,6 +43,7 @@ export default function Hero() {
                 alt=""
                 width={1033}
                 height={969}
+                sizes="(min-width: 768px) 86px, 69px"
                 priority
                 className="h-16 w-auto md:h-20"
               />

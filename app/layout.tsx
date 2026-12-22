@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Archivo, Bodoni_Moda, Cormorant_Garamond, Jost, Montserrat } from "next/font/google";
+import { Bodoni_Moda, Cormorant_Garamond, Jost, Montserrat } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import SiteChrome from "@/components/SiteChrome";
 import { BUSINESS_INFO } from "@/lib/business";
@@ -11,19 +12,22 @@ const montserrat = Montserrat({
   display: "swap",
 });
 
-// Cormorant Garamond: only the biggest headlines (font-editorial).
+// Cormorant Garamond: only the biggest headlines (font-editorial), all set in semibold (600). Only that weight is
+// loaded: asking for 500 too made each file a 500-600 variable font, 72 KB instead of 47 KB for the pair.
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: "600",
   style: ["normal", "italic"],
   variable: "--font-cormorant",
   display: "swap",
 });
 
-// Archivo's wide cut: only the KAR FX wordmark (.font-brand in globals.css).
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
+// Archivo's wide cut: only the KAR FX wordmark (.font-brand in globals.css). A static instance at the
+// wordmark's weight 800 and width 125 with only A-Z and space: 2 KB instead of the 88 KB variable file.
+// Remade by scripts/wordmark-font.py.
+const archivo = localFont({
+  src: "./fonts/archivo-wordmark.woff2",
+  weight: "800",
   variable: "--font-archivo",
   display: "swap",
 });
@@ -92,10 +96,6 @@ export const metadata: Metadata = {
     description:
       "Premium PPF, wraps, tint, ceramic coating, and detailing in Raleigh, NC.",
     images: ["/images/home/hero/background.jpg"],
-  },
-  icons: {
-    icon: "/images/branding/Logo.png",
-    apple: "/images/branding/Logo.png",
   },
   robots: {
     index: true,

@@ -1,10 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
+import type { CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import { ServiceItem } from "@/lib/services-data";
 import { SERVICE_IMAGES } from "@/lib/services-images";
+import { useScrollReveal } from "@/components/services/ScrollReveal";
+
+// Each card fades up 20 px over 0.5 s once 40 px inside the screen, one after another (.scroll-reveal in
+// globals.css). The transition is set on the card so it keeps .glass-card's 0.3 s border and background fade on hover.
+const EASE = "cubic-bezier(0.25, 0.1, 0.25, 1)";
 
 type Props = {
   service: ServiceItem;
@@ -16,19 +21,19 @@ export default function ServiceCard({ service, categorySlug, index = 0 }: Props)
   const imageSet = SERVICE_IMAGES[`${categorySlug}/${service.slug}`];
   const heroImage = imageSet?.hero;
   const heroAlt = imageSet?.heroAlt ?? service.name;
+  const [ref, shown] = useScrollReveal<HTMLAnchorElement>("-40px");
+  const delay = `${index * 0.07}s`;
 
   return (
-    <motion.a
+    <a
+      ref={ref}
       href={`/services/${categorySlug}/${service.slug}`}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-40px" }}
-      transition={{
-        duration: 0.5,
-        ease: [0.25, 0.1, 0.25, 1],
-        delay: index * 0.07,
-      }}
-      className="group glass-card relative flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
+      data-shown={shown || undefined}
+      style={{
+        "--reveal-y": "20px",
+        transition: `opacity 0.5s ${EASE} ${delay}, transform 0.5s ${EASE} ${delay}, border-color 0.3s ease, background 0.3s ease`,
+      } as CSSProperties}
+      className="scroll-reveal group glass-card relative flex flex-col overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500"
       aria-label={`Learn more about ${service.name}`}
     >
       {/* ── Image area ──────────────────────────────────────────────────── */}
@@ -42,11 +47,7 @@ export default function ServiceCard({ service, categorySlug, index = 0 }: Props)
 
         {/* Real photo — fades in over gradient */}
         {heroImage && (
-          <motion.div
-            className="absolute inset-0"
-            whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
-          >
+          <div className="absolute inset-0 transition-transform duration-[550ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] hover:scale-105">
             <Image
               src={heroImage}
               alt={heroAlt}
@@ -54,7 +55,7 @@ export default function ServiceCard({ service, categorySlug, index = 0 }: Props)
               className="object-cover opacity-80 transition-opacity duration-300 group-hover:opacity-90"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
-          </motion.div>
+          </div>
         )}
 
         {/* Bottom fade to card body */}
@@ -92,6 +93,6 @@ export default function ServiceCard({ service, categorySlug, index = 0 }: Props)
           />
         </div>
       </div>
-    </motion.a>
+    </a>
   );
 }

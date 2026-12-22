@@ -65,14 +65,6 @@ export const SERVICE_IMAGES: Record<string, ServiceImageSet> = {
         src: GALLERY("tint.jpg"),
         alt: "F-350 with professional window tint — side profile in daylight",
       },
-      {
-        src: GALLERY("tint.jpg"),
-        alt: "Interior view through tinted windows — reduced glare in daylight",
-      },
-      {
-        src: GALLERY("tint.jpg"),
-        alt: "Rear window tint close-up — clean edge and even coverage",
-      },
     ],
   },
 
@@ -115,10 +107,6 @@ export const SERVICE_IMAGES: Record<string, ServiceImageSet> = {
       {
         src: GALLERY("wraps.jpg"),
         alt: "Supra with custom ombre color-change wrap — full vehicle view",
-      },
-      {
-        src: GALLERY("wraps.jpg"),
-        alt: "Vehicle with full color-change wrap — side profile",
       },
     ],
   },
@@ -211,10 +199,6 @@ export const SERVICE_IMAGES: Record<string, ServiceImageSet> = {
     gallery: [
       {
         src: GALLERY("ambient-lighting.jpg"),
-        alt: "Ambient interior lighting — footwells and door panels glowing",
-      },
-      {
-        src: GALLERY("ambient-lighting.jpg"),
         alt: "Mercedes Maybach ambient lighting — premium cabin atmosphere",
       },
     ],
@@ -223,12 +207,12 @@ export const SERVICE_IMAGES: Record<string, ServiceImageSet> = {
   // ── DETAILING ──────────────────────────────────────────────────────────────
 
   "detailing/engine-bay": {
-    hero: GALLERY("detail-shot-1.jpg"),
-    heroAlt: "Engine bay detail — clean engine compartment after professional service",
+    hero: GALLERY("IMG_8159.jpg"),
+    heroAlt: "Detailed Mercedes-AMG engine bay",
     gallery: [
       {
-        src: GALLERY("detail-shot-1.jpg"),
-        alt: "Clean engine bay close-up — degreased and dressed surfaces",
+        src: GALLERY("IMG_1320.jpg"),
+        alt: "Detailed engine bay of a Toyota Supra",
       },
     ],
   },
@@ -246,8 +230,8 @@ export const SERVICE_IMAGES: Record<string, ServiceImageSet> = {
         alt: "BMW after full detail and ceramic treatment — exterior finish",
       },
       {
-        src: GALLERY("detail-shot-1.jpg"),
-        alt: "Interior deep clean — seats, dashboard, and floors restored",
+        src: GALLERY("IMG_6831.jpg"),
+        alt: "Brown leather interior of a classic Chevrolet truck after a deep clean",
       },
     ],
   },

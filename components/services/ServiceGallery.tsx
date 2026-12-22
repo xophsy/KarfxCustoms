@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, ZoomIn } from "lucide-react";
+import { ZoomIn } from "lucide-react";
+import ImageLightbox from "@/components/ImageLightbox";
+import { useScrollReveal } from "@/components/services/ScrollReveal";
 import { GalleryImage } from "@/lib/services-images";
 import { cn } from "@/lib/utils";
 
@@ -12,53 +13,15 @@ type Props = {
   serviceName: string;
 };
 
-// ── Animation variants ────────────────────────────────────────────────────────
+// The photos fade up 20 px over 0.5 s, 0.08 s apart, once the gallery is 60 px inside the screen (.scroll-reveal in
+// globals.css). A tap opens the site's shared photo viewer, the same one as the portfolio.
+const EASE = "cubic-bezier(0.25, 0.1, 0.25, 1)";
 
-const containerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.5, ease: [0.25, 0.1, 0.25, 1] },
-  },
-};
-
-const lightboxVariants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0.2 } },
-  exit: { opacity: 0, transition: { duration: 0.15 } },
-};
-
-const lightboxImageVariants = {
-  hidden: { opacity: 0, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: { duration: 0.25, ease: [0.25, 0.1, 0.25, 1] },
-  },
-  exit: { opacity: 0, scale: 0.96, transition: { duration: 0.15 } },
-};
-
-export default function ServiceGallery({ images, serviceName }: Props) {
+export default function ServiceGallery({ images }: Props) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [ref, shown] = useScrollReveal<HTMLDivElement>("-60px");
 
   if (!images || images.length === 0) return null;
-
-  const openLightbox = (i: number) => setLightboxIndex(i);
-  const closeLightbox = () => setLightboxIndex(null);
-  const prev = () =>
-    setLightboxIndex((i) => (i === null ? null : (i - 1 + images.length) % images.length));
-  const next = () =>
-    setLightboxIndex((i) => (i === null ? null : (i + 1) % images.length));
 
   // Determine grid layout based on count
   const count = images.length;
@@ -73,136 +36,60 @@ export default function ServiceGallery({ images, serviceName }: Props) {
 
   return (
     <>
-      {/* ── Gallery Grid ──────────────────────────────────────────────────── */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-60px" }}
-        className={cn("grid gap-3 md:gap-4", gridClass)}
-      >
+      <div ref={ref} className={cn("grid gap-3 md:gap-4", gridClass)}>
         {images.map((img, i) => {
           // First image in a 4+ count grid spans full width on mobile
           const isFeature = count >= 4 && i === 0;
+          // The width each photo is drawn at, so phones and desktops get files that match: the gallery column is
+          // the page's max-w-3xl box (704 px from 768 px, full width with 20 px margins below), split as gridClass says.
+          const sizes = count === 1 || isFeature
+            ? "(max-width: 767px) 100vw, 704px"
+            : count === 3
+            ? "(max-width: 639px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 344px, 224px"
+            : "(max-width: 639px) 100vw, (max-width: 767px) 50vw, 344px";
+          const delay = `${i * 0.08}s`;
 
           return (
-            <motion.div
+            <button
               key={i}
-              variants={itemVariants}
+              type="button"
+              onClick={() => setLightboxIndex(i)}
+              aria-label={`View photo: ${img.alt}`}
+              data-shown={shown || undefined}
+              style={{
+                "--reveal-y": "20px",
+                transition: `opacity 0.5s ${EASE} ${delay}, transform 0.5s ${EASE} ${delay}`,
+              } as CSSProperties}
               className={cn(
-                "group relative overflow-hidden",
-                isFeature ? "sm:col-span-2" : "",
-                count <= 2 ? "aspect-[4/3]" : "aspect-[4/3]"
+                "scroll-reveal group relative block aspect-[4/3] w-full cursor-zoom-in overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500",
+                isFeature ? "sm:col-span-2" : ""
               )}
             >
               {/* Zoom icon overlay */}
-              <div className="absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+              <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-gold-500 backdrop-blur-sm">
                   <ZoomIn size={18} />
                 </div>
               </div>
 
               {/* Dark overlay on hover */}
-              <div className="absolute inset-0 z-[5] bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
+              <div className="pointer-events-none absolute inset-0 z-[5] bg-black/0 transition-colors duration-300 group-hover:bg-black/20" />
 
-              {/* Image */}
-              <motion.div
-                className="h-full w-full"
-                whileHover={{ scale: 1.04 }}
-                transition={{ duration: 0.5, ease: [0.25, 0.1, 0.25, 1] }}
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  onClick={() => openLightbox(i)}
-                  style={{ cursor: "zoom-in" }}
-                />
-              </motion.div>
-            </motion.div>
+              {/* Image, zooming in slightly on hover */}
+              <div className="h-full w-full transition-transform duration-500 ease-[cubic-bezier(0.25,0.1,0.25,1)] group-hover:scale-[1.04]">
+                <Image src={img.src} alt={img.alt} fill className="object-cover" sizes={sizes} />
+              </div>
+            </button>
           );
         })}
-      </motion.div>
+      </div>
 
-      {/* ── Lightbox ──────────────────────────────────────────────────────── */}
-      <AnimatePresence>
-        {lightboxIndex !== null && (
-          <motion.div
-            key="lightbox"
-            variants={lightboxVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/92 backdrop-blur-sm"
-            onClick={closeLightbox}
-          >
-            {/* Close */}
-            <button
-              type="button"
-              className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 md:right-6 md:top-6"
-              onClick={closeLightbox}
-              aria-label="Close image"
-            >
-              <X size={18} />
-            </button>
-
-            {/* Counter */}
-            <span className="absolute bottom-5 left-1/2 -translate-x-1/2 text-xs font-semibold uppercase tracking-widest text-white/40">
-              {(lightboxIndex ?? 0) + 1} / {images.length}
-            </span>
-
-            {/* Prev */}
-            {images.length > 1 && (
-              <>
-                <button
-                  type="button"
-                  className="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 md:left-6"
-                  onClick={(e) => { e.stopPropagation(); prev(); }}
-                  aria-label="Previous image"
-                >
-                  <span className="rotate-180 inline-block text-lg leading-none">→</span>
-                </button>
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 md:right-6"
-                  onClick={(e) => { e.stopPropagation(); next(); }}
-                  aria-label="Next image"
-                >
-                  <span className="text-lg leading-none">→</span>
-                </button>
-              </>
-            )}
-
-            {/* Image */}
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={lightboxIndex}
-                variants={lightboxImageVariants}
-                initial="hidden"
-                animate="visible"
-                exit="exit"
-                className="relative mx-auto max-h-[85vh] max-w-[90vw] md:max-w-5xl"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <Image
-                  src={images[lightboxIndex].src}
-                  alt={images[lightboxIndex].alt}
-                  width={1200}
-                  height={800}
-                  className="max-h-[85vh] w-auto object-contain"
-                  priority
-                />
-                {/* Alt text caption */}
-                <p className="mt-3 text-center text-xs text-white/35">
-                  {images[lightboxIndex].alt}
-                </p>
-              </motion.div>
-            </AnimatePresence>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ImageLightbox
+        activeIndex={lightboxIndex}
+        images={images}
+        onClose={() => setLightboxIndex(null)}
+        onChange={setLightboxIndex}
+      />
     </>
   );
 }

@@ -87,11 +87,12 @@ export default function ImageLightbox({ activeIndex, images, onClose, onChange }
       </div>
 
       <div className="flex items-center justify-between gap-4 px-4 py-5 md:px-8" onClick={(event) => event.stopPropagation()}>
-        <button type="button" className={roundButton} onClick={() => step(-1)} aria-label="Previous photo">
+        {/* With one photo the arrows would do nothing: hidden, but they keep their space so the caption stays centred. */}
+        <button type="button" className={`${roundButton}${images.length < 2 ? " invisible" : ""}`} onClick={() => step(-1)} aria-label="Previous photo">
           <ChevronLeft size={22} />
         </button>
         <p className="line-clamp-2 text-center text-sm text-white/80">{image.alt}</p>
-        <button type="button" className={roundButton} onClick={() => step(1)} aria-label="Next photo">
+        <button type="button" className={`${roundButton}${images.length < 2 ? " invisible" : ""}`} onClick={() => step(1)} aria-label="Next photo">
           <ChevronRight size={22} />
         </button>
       </div>
